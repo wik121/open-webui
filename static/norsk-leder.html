@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Norsk Leder" />
+  <title>Norsk Leder — Advanced Norwegian for Leaders</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242736;
+      --border: #2e3347;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --text: #e8eaf0;
+      --text-muted: #7a7f9a;
+      --text-dim: #4a5070;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #12151f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px 0;
+      padding-top: calc(20px + env(safe-area-inset-top));
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
+    .streak {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warning);
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* ── Nav tabs ── */
+    nav {
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 0;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      transition: color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .tab.active {
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ── Main layout ── */
+    main { padding: 24px 20px; max-width: 700px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-sm { padding: 14px 16px; }
+    h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+    h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    p { font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+
+    /* ── Progress ring ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-val { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .stat-val.blue { color: var(--accent); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.purple { color: var(--accent2); }
+
+    /* ── Flashcard ── */
+    .flashcard-container { perspective: 1200px; margin-bottom: 20px; }
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 28px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+    .flashcard:active { transform: scale(0.98); }
+    .flashcard-tag {
+      position: absolute;
+      top: 16px; left: 16px;
+      background: rgba(79,142,247,0.15);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .flashcard-counter {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .flashcard-no { font-size: 32px; font-weight: 800; letter-spacing: -1px; text-align: center; margin-bottom: 8px; }
+    .flashcard-phonetic { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; font-style: italic; }
+    .flashcard-hint { font-size: 13px; color: var(--text-dim); }
+    .flashcard-answer { display: none; text-align: center; }
+    .flashcard-answer.visible { display: block; }
+    .flashcard-en { font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+    .flashcard-example { font-size: 14px; color: var(--text-muted); line-height: 1.5; font-style: italic; }
+    .fc-divider { width: 40px; height: 2px; background: var(--border); border-radius: 2px; margin: 14px auto; }
+
+    .fc-actions { display: flex; gap: 12px; margin-bottom: 20px; }
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-success { background: rgba(52,211,153,0.15); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+    .btn-danger  { background: rgba(248,113,113,0.15); color: var(--danger);  border: 1px solid rgba(248,113,113,0.3); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); flex: 0 0 auto; padding: 14px 20px; }
+    .fc-actions.hidden { display: none; }
+
+    .fc-progress-bar {
+      background: var(--surface2);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .fc-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* ── Vocab list ── */
+    .vocab-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .vocab-item:last-child { border-bottom: none; }
+    .vocab-badge {
+      background: rgba(79,142,247,0.1);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: 2px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .vocab-no { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+    .vocab-en { font-size: 14px; color: var(--text-muted); margin-bottom: 4px; }
+    .vocab-ex { font-size: 13px; color: var(--text-dim); font-style: italic; line-height: 1.4; }
+
+    /* ── Quiz ── */
+    .quiz-question { font-size: 20px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; }
+    .quiz-context { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; font-style: italic; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .quiz-opt {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+    }
+    .quiz-opt:hover { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+    .quiz-opt.correct { border-color: var(--success); background: rgba(52,211,153,0.1); color: var(--success); }
+    .quiz-opt.wrong { border-color: var(--danger); background: rgba(248,113,113,0.1); color: var(--danger); }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-feedback {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      border-left: 3px solid var(--accent);
+      display: none;
+    }
+    .quiz-feedback.visible { display: block; }
+    .quiz-score-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .quiz-score-label { font-size: 13px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .quiz-nav { display: flex; gap: 10px; }
+
+    /* ── Phrases ── */
+    .phrase-cat { font-size: 12px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px; margin-top: 4px; }
+    .phrase-item {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+    }
+    .phrase-item:active { background: rgba(79,142,247,0.1); border-color: var(--accent); }
+    .phrase-no { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .phrase-en { font-size: 13px; color: var(--text-muted); }
+    .phrase-tip { font-size: 12px; color: var(--accent); margin-top: 5px; font-style: italic; }
+
+    /* ── Grammar ── */
+    .grammar-rule {
+      background: var(--surface2);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--accent2);
+    }
+    .grammar-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .grammar-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 10px; }
+    .grammar-example {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+    .grammar-tr { font-size: 13px; color: var(--text-dim); }
+    code {
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: 'SF Mono', Menlo, monospace;
+    }
+
+    /* ── Reading ── */
+    .reading-article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .reading-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
+    .reading-meta { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .reading-body { font-size: 15px; line-height: 1.75; color: var(--text-muted); }
+    .reading-body strong { color: var(--text); font-weight: 600; }
+    .reading-body em { color: var(--accent); font-style: normal; font-weight: 600; }
+    .reading-qs { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+    /* Pill tags */
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .pill-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+    .pill-purple { background: rgba(124,92,252,0.15); color: var(--accent2); }
+    .pill-green { background: rgba(52,211,153,0.15); color: var(--success); }
+
+    .section-title { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 4px; }
+    .section-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* Results */
+    .result-banner {
+      background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(124,92,252,0.15));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .result-score { font-size: 52px; font-weight: 900; letter-spacing: -2px; color: var(--accent); }
+    .result-msg { font-size: 16px; color: var(--text-muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">🇳🇴</div>
+      <div>
+        <div class="logo-text">Norsk Leder</div>
+        <div class="logo-sub">Advanced Norwegian for Leaders</div>
+      </div>
+    </div>
+    <div class="streak" id="streakDisplay">🔥 0</div>
+  </div>
+  <nav id="mainNav">
+    <button class="tab active" onclick="showSection('home', this)">Hjem</button>
+    <button class="tab" onclick="showSection('flashcards', this)">Flashkort</button>
+    <button class="tab" onclick="showSection('phrases', this)">Fraser</button>
+    <button class="tab" onclick="showSection('quiz', this)">Quiz</button>
+    <button class="tab" onclick="showSection('grammar', this)">Grammatikk</button>
+    <button class="tab" onclick="showSection('reading', this)">Lesning</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ──────────── HOME ──────────── -->
+  <section class="section active" id="home">
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-val blue" id="stat-cards">0</div>
+        <div class="stat-lbl">Kort lært</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val green" id="stat-quiz">0%</div>
+        <div class="stat-lbl">Quiz snitt</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val purple" id="stat-streak">0</div>
+        <div class="stat-lbl">Dager streak</div>
+      </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, rgba(79,142,247,0.12), rgba(124,92,252,0.12)); border-color: rgba(79,142,247,0.25);">
+      <h2>God dag! 👋</h2>
+      <p style="margin-top:8px;">Avansert norsk for lederrollen. Mestre formelt språk, strategisk kommunikasjon og norsk forretningskultur.</p>
+    </div>
+
+    <h3>Dagens fokus</h3>
+    <div class="card card-sm" style="cursor:pointer" onclick="showSection('flashcards', document.querySelectorAll('.tab')[1])">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="font-size:28px;">🃏</div>
+        <div>
+          <div style="font-weight:700; margin-bottom:3px;">Lederskap & strategi</div>
+          <div style="font-size:13px; color:var(--text-muted);">24 avanserte ord å øve på</div>
+        </div>
+        <div style="margin-left:auto; color:var(--text-dim); font-size:20px;">›</div>
+      </div>
+    </div>
+    <div class="card card-sm" style="cursor:pointer; margin-top:-4px;" onclick="showSection('reading', document.querySelectorAll('.tab')[5])">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="font-size:28px;">📰</div>
+        <div>
+          <div style="font-weight:700; margin-bottom:3px;">Leseforståelse</div>
+          <div style="font-size:13px; color:var(--text-muted);">2 autentiske artikler + spørsmål</div>
+        </div>
+        <div style="margin-left:auto; color:var(--text-dim); font-size:20px;">›</div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3>Nivå</h3>
+      <div class="card card-sm">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:700;">C1 — Avansert</span>
+          <span class="pill pill-green">Aktivt nivå</span>
+        </div>
+        <p>Ferdigheter dekket: <strong style="color:var(--text);">formell skriving, møteledelse, presentasjonsteknikk, forhandlingsspråk.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── FLASHCARDS ──────────── -->
+  <section class="section" id="flashcards">
+    <div class="section-title">Flashkort</div>
+    <div class="section-desc">Trykk på kortet for å se oversettelsen.</div>
+
+    <div class="fc-progress-bar"><div class="fc-progress-fill" id="fcProgress" style="width:0%"></div></div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="revealCard()">
+        <div class="flashcard-tag" id="fcTag">Substantiv</div>
+        <div class="flashcard-counter" id="fcCounter">1 / 24</div>
+        <div class="flashcard-no" id="fcWord">beslutningstaking</div>
+        <div class="flashcard-phonetic" id="fcPhonetic">[be-slut-ning-sta-king]</div>
+        <div class="fc-divider"></div>
+        <div class="flashcard-hint">Trykk for å se oversettelse</div>
+        <div class="flashcard-answer" id="fcAnswer">
+          <div class="flashcard-en" id="fcEn">decision-making</div>
+          <div class="flashcard-example" id="fcEx">"Effektiv beslutningstaking krever både analytisk tenkning og intuisjon."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions hidden" id="fcActions">
+      <button class="btn btn-danger" onclick="rateCard(false)">Øv mer ✗</button>
+      <button class="btn btn-success" onclick="rateCard(true)">Kan det ✓</button>
+    </div>
+    <div class="fc-actions" id="fcRevealRow">
+      <button class="btn btn-secondary" onclick="prevCard()">‹ Forrige</button>
+      <button class="btn btn-primary" onclick="revealCard()">Vis svar</button>
+      <button class="btn btn-secondary" onclick="nextCard()">Neste ›</button>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <h3>Alle ord i dette settet</h3>
+      <div id="vocabList"></div>
+    </div>
+  </section>
+
+  <!-- ──────────── PHRASES ──────────── -->
+  <section class="section" id="phrases">
+    <div class="section-title">Lederfraser</div>
+    <div class="section-desc">Klikk for å høre kontekst og brukstips.</div>
+    <div id="phraseList"></div>
+  </section>
+
+  <!-- ──────────── QUIZ ──────────── -->
+  <section class="section" id="quiz">
+    <div class="section-title">Quiz</div>
+    <div class="section-desc" id="quizDesc">Test din forståelse av avansert lederskap-vokabular.</div>
+
+    <div id="quizScoreBanner" style="display:none;" class="result-banner">
+      <div class="result-score" id="quizFinalScore">–</div>
+      <div class="result-msg" id="quizFinalMsg"></div>
+      <button class="btn btn-primary" style="margin-top:16px; max-width:200px; margin-left:auto; margin-right:auto; display:block;" onclick="startQuiz()">Prøv igjen</button>
+    </div>
+
+    <div id="quizMain">
+      <div class="card">
+        <div class="quiz-score-bar">
+          <div class="quiz-score-label" id="quizProgress">Spørsmål 1 av 10</div>
+          <div class="fc-progress-bar" style="flex:1; margin-bottom:0;">
+            <div class="fc-progress-fill" id="quizProgressBar" style="width:10%"></div>
+          </div>
+          <div class="quiz-score-label" id="quizScoreDisplay">0 / 0</div>
+        </div>
+        <div class="quiz-question" id="quizQuestion">Laster…</div>
+        <div class="quiz-context" id="quizContext"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-primary" id="quizNextBtn" onclick="nextQuestion()" style="display:none;">Neste spørsmål →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────── GRAMMAR ──────────── -->
+  <section class="section" id="grammar">
+    <div class="section-title">Grammatikk</div>
+    <div class="section-desc">Avanserte strukturer for formell norsk i ledersammenheng.</div>
+    <div id="grammarList"></div>
+  </section>
+
+  <!-- ──────────── READING ──────────── -->
+  <section class="section" id="reading">
+    <div class="section-title">Leseforståelse</div>
+    <div class="section-desc">Autentiske tekster fra norsk næringsliv og ledelseslitteratur.</div>
+    <div id="readingList"></div>
+  </section>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+
+const VOCAB = [
+  { word: "beslutningstaking", phonetic: "[be-slut-ning-sta-king]", pos: "Substantiv", en: "decision-making", ex: "Effektiv beslutningstaking krever både analytisk tenkning og intuisjon." },
+  { word: "gjennomføring", phonetic: "[jen-nom-fø-ring]", pos: "Substantiv", en: "implementation / execution", ex: "Vi må sikre en smidig gjennomføring av den nye strategien." },
+  { word: "måloppnåelse", phonetic: "[mål-op-nå-el-se]", pos: "Substantiv", en: "goal attainment", ex: "Lederne ble evaluert på grunnlag av måloppnåelse." },
+  { word: "ansvarlighet", phonetic: "[an-svår-lig-het]", pos: "Substantiv", en: "accountability", ex: "En kultur preget av ansvarlighet er avgjørende for god ledelse." },
+  { word: "interessenter", phonetic: "[in-te-re-sen-ter]", pos: "Substantiv (pl.)", en: "stakeholders", ex: "Vi må kommunisere tydelig med alle relevante interessenter." },
+  { word: "forankring", phonetic: "[fo-rank-ring]", pos: "Substantiv", en: "buy-in / anchoring", ex: "Forankring hos ansatte er nøkkelen til vellykket endring." },
+  { word: "verdikjede", phonetic: "[ver-di-kjε-de]", pos: "Substantiv", en: "value chain", ex: "Vi analyserer hele verdikjeden for å finne forbedringsmuligheter." },
+  { word: "styringsstruktur", phonetic: "[sty-rings-struk-tur]", pos: "Substantiv", en: "governance structure", ex: "En tydelig styringsstruktur reduserer uklarheter i organisasjonen." },
+  { word: "kompetanseheving", phonetic: "[kom-pe-tan-se-he-ving]", pos: "Substantiv", en: "competence development / upskilling", ex: "Kompetanseheving er en kontinuerlig prosess i vår bedrift." },
+  { word: "handlingsrom", phonetic: "[hand-lings-rom]", pos: "Substantiv", en: "room to maneuver / latitude", ex: "Lederne trenger tilstrekkelig handlingsrom for å nå målene." },
+  { word: "bærekraftig", phonetic: "[bæ-re-kraf-tig]", pos: "Adjektiv", en: "sustainable", ex: "Vi skal bygge en bærekraftig forretningsmodell for fremtiden." },
+  { word: "innsiktsbasert", phonetic: "[in-sikts-ba-sert]", pos: "Adjektiv", en: "insight-driven", ex: "Innsiktsbasert ledelse setter data i sentrum for beslutninger." },
+  { word: "tverrgående", phonetic: "[tver-gå-en-de]", pos: "Adjektiv", en: "cross-functional", ex: "Tverrgående samarbeid er essensielt i matrise-organisasjoner." },
+  { word: "desentralisere", phonetic: "[de-sen-tra-li-se-re]", pos: "Verb", en: "to decentralize", ex: "Vi ønsker å desentralisere beslutningsmyndigheten." },
+  { word: "kalibrere", phonetic: "[ka-li-bre-re]", pos: "Verb", en: "to calibrate / align", ex: "La oss kalibrere forventningene før vi setter i gang." },
+  { word: "iverksette", phonetic: "[i-verk-se-te]", pos: "Verb", en: "to implement / to initiate", ex: "Styret vedtok å iverksette tiltakene umiddelbart." },
+  { word: "prioritere", phonetic: "[pri-o-ri-te-re]", pos: "Verb", en: "to prioritize", ex: "Vi må prioritere de initiativene som gir størst strategisk verdi." },
+  { word: "delegere", phonetic: "[de-le-ge-re]", pos: "Verb", en: "to delegate", ex: "En god leder vet når hun skal delegere ansvar." },
+  { word: "effektivisere", phonetic: "[ef-fek-ti-vi-se-re]", pos: "Verb", en: "to streamline / make more efficient", ex: "Målet er å effektivisere prosessene uten å miste kvalitet." },
+  { word: "forpliktelse", phonetic: "[for-plik-tel-se]", pos: "Substantiv", en: "commitment / obligation", ex: "Ledernes forpliktelse til visjonen er synlig i alle beslutninger." },
+  { word: "årsaksanalyse", phonetic: "[år-saks-a-na-ly-se]", pos: "Substantiv", en: "root cause analysis", ex: "En grundig årsaksanalyse avdekket systemfeil i prosessen." },
+  { word: "endringskapasitet", phonetic: "[end-rings-ka-pa-si-tet]", pos: "Substantiv", en: "change capacity", ex: "Organisasjonens endringskapasitet er begrenset — vi bør fase initiativene." },
+  { word: "risikostyring", phonetic: "[ri-si-ko-sty-ring]", pos: "Substantiv", en: "risk management", ex: "Risikostyring er en integrert del av strategiprosessen." },
+  { word: "nøkkelindikatorer", phonetic: "[nøk-kel-in-di-ka-to-rer]", pos: "Substantiv (pl.)", en: "key performance indicators (KPIs)", ex: "Vi følger nøkkelindikatorer på ukentlig basis." },
+];
+
+const PHRASES = [
+  { cat: "Møteledelse", items: [
+    { no: "La meg gi ordet videre til…", en: "Let me hand the floor over to…", tip: "Brukes for elegant overgang mellom talere." },
+    { no: "For å oppsummere det vi har kommet frem til så langt…", en: "To summarize what we've arrived at so far…", tip: "Brukes for å lukke en diskusjon og sikre felles forståelse." },
+    { no: "Jeg foreslår at vi parkerer den diskusjonen og kommer tilbake til den.", en: "I suggest we park that discussion and return to it.", tip: "Formell måte å holde møtet på sporet." },
+    { no: "Kan vi konkludere med at vi er enige om…?", en: "Can we conclude that we agree on…?", tip: "Konsensus-bygging i formelle møter." },
+  ]},
+  { cat: "Forhandling", items: [
+    { no: "Vi ser det annerledes fra vår side.", en: "We see it differently from our side.", tip: "Høflig uenighet — unngår direkte konfrontasjon." },
+    { no: "Det er ikke innenfor vårt mandat å ta stilling til det nå.", en: "It is not within our mandate to take a position on that now.", tip: "Grensesetting i formelle forhandlinger." },
+    { no: "Hva vil det kreve fra deres side for å komme til enighet?", en: "What would it require from your side to reach an agreement?", tip: "Åpner for interesse-basert forhandling." },
+    { no: "Vi er villige til å strekke oss dersom dere kan møte oss på…", en: "We are willing to stretch if you can meet us on…", tip: "Klassisk byttehandels-formulering." },
+  ]},
+  { cat: "Strategisk kommunikasjon", items: [
+    { no: "Den underliggende drivkraften her er…", en: "The underlying driver here is…", tip: "Hever diskusjonen til strategisk nivå." },
+    { no: "Vi bør se dette i lys av den overordnede strategien.", en: "We should view this in light of the overarching strategy.", tip: "Kobler operative beslutninger til strategi." },
+    { no: "Det vi egentlig snakker om, er et spørsmål om prioritering.", en: "What we're really talking about is a question of prioritization.", tip: "Reformulerer problem for klarhet." },
+    { no: "Konsekvensene av å ikke handle nå vil vise seg på lengre sikt.", en: "The consequences of not acting now will manifest in the longer term.", tip: "Urgency-argument i formelle presentasjoner." },
+  ]},
+  { cat: "Tilbakemelding & utvikling", items: [
+    { no: "Jeg setter pris på innsatsen, og jeg ser et potensial for å…", en: "I appreciate the effort, and I see potential to…", tip: "Konstruktiv tilbakemelding — anerkjenner og utfordrer." },
+    { no: "Hva mener du selv er det viktigste utviklingsområdet ditt?", en: "What do you yourself consider your most important development area?", tip: "Coachende lederstil — involverer medarbeideren." },
+    { no: "La oss sette et konkret mål og sjekke inn om tre måneder.", en: "Let's set a concrete goal and check in after three months.", tip: "Strukturerer oppfølging i utviklingssamtaler." },
+  ]},
+];
+
+const QUIZ_QUESTIONS = [
+  { q: "Hvilket ord betyr 'stakeholders' på norsk?", ctx: "Kontekst: «Vi presenterte resultatene for alle relevante _____.»", opts: ["interessenter","styringsstruktur","handlingsrom","forankring"], ans: 0, exp: "'Interessenter' = persons or groups with a stake in an outcome. 'Forankring' = buy-in/anchoring, 'handlingsrom' = latitude/room to maneuver." },
+  { q: "Velg den mest formelle og presise oversettelsen av 'to implement' i en ledelses-kontekst.", ctx: "Styret vedtok å _____ tiltakene umiddelbart.", opts: ["gjøre","iverksette","prøve ut","starte"], ans: 1, exp: "'Iverksette' er det formelle og presise verbet for å sette i verk vedtak. 'Gjennomføre' er mer generelt; 'iverksette' signaliserer en offisiell start." },
+  { q: "Hva betyr 'endringskapasitet' best i organisasjonsteorien?", ctx: "Organisasjonens _____ er begrenset — vi bør fase initiativene.", opts: ["evne til å generere inntekter","kapasitet til å absorbere og gjennomføre endring","antall ansatte disponible","budsjett for endringsprogrammer"], ans: 1, exp: "Change capacity (endringskapasitet) refers to an organisation's ability to absorb, adapt to, and successfully implement change over time." },
+  { q: "Hvilken frase brukes for å elegant overføre taletid i et formelt møte?", ctx: "Lederen vil gi ordet til neste taler.", opts: ["Nå er det din tur","La meg gi ordet videre til…","Du kan begynne","Vær så snill, fortsett"], ans: 1, exp: "'La meg gi ordet videre til…' er den formelle og høflige standard-formuleringen for å overføre taletid i norske møter." },
+  { q: "Hva er forskjellen mellom 'delegere' og 'desentralisere'?", ctx: "Lederen ønsker å gi mer autonomi.", opts: ["Ingen forskjell — begge betyr det samme","Delegere gjelder enkeltoppgaver; desentralisere gjelder beslutningsstruktur","Desentralisere er et engelsk lånord, delegere er norsk","Delegere er mer formelt enn desentralisere"], ans: 1, exp: "Delegere = assigning a specific task or authority to an individual. Desentralisere = restructuring so decision-making authority sits lower in the organisation." },
+  { q: "Hvilken setning uttrykker uenighet på en diplomatisk måte i forhandlinger?", ctx: "Du er uenig, men ønsker å bevare et godt klima.", opts: ["Det er feil.","Vi ser det annerledes fra vår side.","Nei, det godtar vi ikke.","Jeg er ikke enig."], ans: 1, exp: "'Vi ser det annerledes fra vår side' er den diplomatiske standard-formuleringen — den signaliserer uenighet uten å angripe motparten." },
+  { q: "Hva betyr 'forankring' i ledelses-kontekst?", ctx: "_____ hos ansatte er nøkkelen til vellykket endring.", opts: ["Fysisk lokasjon av kontoret","Buy-in og forståelse blant berørte parter","Budsjettkontroll","Teknisk implementering"], ans: 1, exp: "Forankring (lit. 'anchoring') = securing understanding, acceptance, and commitment from those affected by a decision or change." },
+  { q: "Hva er 'nøkkelindikatorer' på engelsk?", ctx: "Vi følger _____ på ukentlig basis.", opts: ["Key Performance Indicators (KPIs)","Meeting minutes","Organizational charts","Budget forecasts"], ans: 0, exp: "Nøkkelindikatorer = KPIs. 'Nøkkel' = key, 'indikatorer' = indicators. De brukes til å måle fremgang mot strategiske mål." },
+  { q: "Hva er en 'årsaksanalyse'?", ctx: "En grundig _____ avdekket systemfeil i prosessen.", opts: ["En budsjettvurdering","Root cause analysis","En risikovurdering","En markedsanalyse"], ans: 1, exp: "Årsaksanalyse = root cause analysis. 'Årsak' = cause/reason. Det er en metode for å identifisere den grunnleggende årsaken til et problem." },
+  { q: "Velg det beste svaret: Hva gjør en 'tverrgående' arbeidsgruppe?", ctx: "Vi satte opp en _____ arbeidsgruppe for å løse problemet.", opts: ["En gruppe som kun jobber vertikalt i hierarkiet","En gruppe som jobber på tvers av avdelinger og funksjoner","En gruppe som rapporterer direkte til styret","En gruppe med kun tekniske eksperter"], ans: 1, exp: "Tverrgående (cross-functional) betyr at gruppen involverer personer fra ulike avdelinger eller fagområder — typisk i matrise-organisasjoner." },
+];
+
+const GRAMMAR = [
+  {
+    title: "Kondisjonalis: hypotetiske og diplomatiske utsagn",
+    desc: "I formell og diplomatisk norsk brukes kondisjonalis (ville + infinitiv) for å myke opp påstander og forslag.",
+    examples: [
+      { no: "Dette ville kreve en grundig gjennomgang av prosessene.", en: "This would require a thorough review of the processes." },
+      { no: "Jeg ville anbefale å involvere interessentene tidlig.", en: "I would recommend involving the stakeholders early." },
+    ],
+    note: "Kondisjonalis gjør talen mer høflig og mindre kategorisk — essensielt i lederkommunikasjon."
+  },
+  {
+    title: "Substantiverte infinitiver",
+    desc: "Norsk ledelsesspråk bruker hyppig infinitiv brukt som substantiv for å lage abstrakte begreper.",
+    examples: [
+      { no: "Det å lytte aktivt er en kjernekompetanse.", en: "Active listening is a core competency." },
+      { no: "Det å ta risiko er en del av lederrollen.", en: "Risk-taking is part of the leadership role." },
+    ],
+    note: "Mønsteret 'det å + infinitiv' er mer formelt enn en enkel substantivering."
+  },
+  {
+    title: "Passiv for objektivitet og distanse",
+    desc: "Passiv brukes i formell norsk for å skape distanse og objektivitet — sentralt i rapporter og møtereferat.",
+    examples: [
+      { no: "Det ble besluttet å iverksette tiltakene.", en: "It was decided to implement the measures." },
+      { no: "Strategien ble vedtatt av styret.", en: "The strategy was adopted by the board." },
+    ],
+    note: "Passiv av typen 'bli + perfektum partisipp' er den vanligste formen i norsk formell prosa."
+  },
+  {
+    title: "Konstruksjoner med 'hvorvidt'",
+    desc: "'Hvorvidt' (whether) brukes i formelle setninger der man drøfter usikre utfall — mer presist enn 'om' i formell kontekst.",
+    examples: [
+      { no: "Spørsmålet er hvorvidt vi har tilstrekkelig kapasitet.", en: "The question is whether we have sufficient capacity." },
+      { no: "Vi må vurdere hvorvidt strategien bør justeres.", en: "We must assess whether the strategy should be adjusted." },
+    ],
+    note: "'Hvorvidt' er mer formelt enn 'om' og signaliserer akademisk/profesjonelt register."
+  },
+  {
+    title: "Nøkkelord for årsak og konsekvens i formelle tekster",
+    desc: "Avanserte kausale konnektorer for å strukturere argumentasjon i ledelsessammenheng.",
+    examples: [
+      { no: "Som følge av omstillingen økte effektiviteten betraktelig.", en: "As a result of the restructuring, efficiency increased considerably." },
+      { no: "Derav følger at vi må revidere budsjettet.", en: "It follows that we must revise the budget." },
+    ],
+    note: "Andre nyttige konnektorer: <code>følgelig</code> (consequently), <code>av den grunn</code> (for that reason), <code>i forlengelsen av</code> (in the extension of)."
+  },
+  {
+    title: "Høflig imperative i ledelses-kontekst",
+    desc: "Direkte imperativer er uvanlig i norsk ledelsesspråk. Bruk heller nominaliserte konstruksjoner.",
+    examples: [
+      { no: "Jeg vil be dere vurdere følgende alternativ.", en: "I would ask you to consider the following alternative." },
+      { no: "Det vil være hensiktsmessig å gjennomgå tallene på nytt.", en: "It would be appropriate to review the numbers again." },
+    ],
+    note: "Mønster: <code>det vil være + adjektiv + å + infinitiv</code> — svært vanlig i formelle innstillinger og presentasjoner."
+  },
+];
+
+const ARTICLES = [
+  {
+    title: "Tillitsbasert ledelse i norsk arbeidsliv",
+    meta: "Ledelsesteori · Avansert · C1",
+    body: `Den norske arbeidslivsmodellen skiller seg markant fra mange andre land gjennom sin vektlegging av <em>tillit</em> som organiserende prinsipp. <strong>Tillitsbasert ledelse</strong> innebærer at lederen delegerer beslutningsmyndighet og aksepterer at ansatte tar selvstendige valg innenfor avtalte rammer.
+
+Forskning ved Handelshøyskolen BI viser at norske ledere i gjennomsnitt delegerer langt mer ansvar enn europeiske kolleger. Dette <strong>handlingsrommet</strong> er ikke ubegrenset — det forutsetter tydelig <em>forankring</em> i felles verdier og klare <em>nøkkelindikatorer</em> for måloppnåelse.
+
+En sentral utfordring er balansen mellom autonomi og <strong>ansvarlighet</strong>. Lederen må skape systemer som muliggjør kontroll uten å undergrave tilliten. Dette er kjernen i moderne <em>styringsstruktur</em> i norske virksomheter.`,
+    questions: [
+      { q: "Hva er det sentrale prinsippet i norsk arbeidslivsmodell ifølge teksten?", a: "Tillit som organiserende prinsipp / tillitsbasert ledelse." },
+      { q: "Hva forutsetter handlingsrommet ansatte får?", a: "Forankring i felles verdier og klare nøkkelindikatorer for måloppnåelse." },
+      { q: "Hva er den sentrale utfordringen forfatteren beskriver?", a: "Balansen mellom autonomi og ansvarlighet — kontroll uten å undergrave tillit." },
+    ]
+  },
+  {
+    title: "Strategisk kommunikasjon i krisetider",
+    meta: "Kommunikasjon · Avansert · C1",
+    body: `Når organisasjoner står overfor kriser, avgjøres lederens troverdighet i stor grad av kommunikasjonsstil. <strong>Kalibrert ærlighet</strong> — å si det man vet, erkjenne det man ikke vet, og tydeliggjøre hva som gjøres — er mer effektivt enn enten overdreven optimisme eller unødig alarmisme.
+
+En vellykket krisemelding bør <em>forankres</em> i fakta, adressere de viktigste <strong>interessentene</strong> direkte og presentere konkrete tiltak for <em>gjennomføring</em>. Vag språkbruk svekker tilliten og skaper spekulasjoner.
+
+Studier av norske kriselederskap fremhever viktigheten av <strong>konsistens</strong> mellom intern og ekstern kommunikasjon. Ansatte hører raskt om det er samsvar mellom det som sies i styrerommet og det som kommuniseres til pressen. <em>Tverrgående</em> kommunikasjonskanaler som sikrer at hele organisasjonen mottar samme budskap er derfor avgjørende.`,
+    questions: [
+      { q: "Hva menes med 'kalibrert ærlighet' i teksten?", a: "Å si det man vet, erkjenne det man ikke vet, og tydeliggjøre hva som gjøres — uten overdrevet optimisme eller alarmisme." },
+      { q: "Nevn to elementer en vellykket kriselmelding bør inneholde.", a: "Forankring i fakta, direkte adressering av interessenter, konkrete tiltak for gjennomføring (to av disse)." },
+      { q: "Hvorfor er konsistens mellom intern og ekstern kommunikasjon viktig?", a: "Ansatte oppdager raskt uoverensstemmelser, noe som svekker lederens troverdighet." },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+
+let fcIndex = 0, fcRevealed = false, fcKnown = 0;
+let quizIndex = 0, quizScore = 0, quizAnswered = false;
+let quizShuffled = [];
+const state = { streak: 0, cardsLearned: 0, quizAvg: 0, quizRounds: 0, quizTotal: 0 };
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+
+function showSection(id, tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (tab) tab.classList.add('active');
+  if (id === 'quiz' && quizShuffled.length === 0) startQuiz();
+}
+
+// ══════════════════════════════════════════
+//  FLASHCARDS
+// ══════════════════════════════════════════
+
+function renderCard() {
+  const v = VOCAB[fcIndex];
+  document.getElementById('fcWord').textContent = v.word;
+  document.getElementById('fcPhonetic').textContent = v.phonetic;
+  document.getElementById('fcTag').textContent = v.pos;
+  document.getElementById('fcEn').textContent = v.en;
+  document.getElementById('fcEx').textContent = '"' + v.ex + '"';
+  document.getElementById('fcCounter').textContent = (fcIndex + 1) + ' / ' + VOCAB.length;
+  const pct = Math.round(((fcIndex) / VOCAB.length) * 100);
+  document.getElementById('fcProgress').style.width = pct + '%';
+  hideAnswer();
+}
+
+function hideAnswer() {
+  fcRevealed = false;
+  document.getElementById('fcAnswer').classList.remove('visible');
+  document.getElementById('fcActions').classList.add('hidden');
+  document.getElementById('fcRevealRow').style.display = '';
+  document.querySelector('.flashcard-hint').style.display = '';
+}
+
+function revealCard() {
+  if (fcRevealed) return;
+  fcRevealed = true;
+  document.getElementById('fcAnswer').classList.add('visible');
+  document.getElementById('fcActions').classList.remove('hidden');
+  document.getElementById('fcRevealRow').style.display = 'none';
+  document.querySelector('.flashcard-hint').style.display = 'none';
+}
+
+function nextCard() {
+  fcIndex = (fcIndex + 1) % VOCAB.length;
+  renderCard();
+}
+
+function prevCard() {
+  fcIndex = (fcIndex - 1 + VOCAB.length) % VOCAB.length;
+  renderCard();
+}
+
+function rateCard(known) {
+  if (known) {
+    fcKnown++;
+    state.cardsLearned = Math.max(state.cardsLearned, fcKnown);
+    updateStats();
+  }
+  nextCard();
+}
+
+function buildVocabList() {
+  const el = document.getElementById('vocabList');
+  el.innerHTML = VOCAB.map(v => `
+    <div class="vocab-item">
+      <div class="vocab-badge">${v.pos}</div>
+      <div>
+        <div class="vocab-no">${v.word}</div>
+        <div class="vocab-en">${v.en}</div>
+        <div class="vocab-ex">${v.ex}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  PHRASES
+// ══════════════════════════════════════════
+
+function buildPhrases() {
+  const el = document.getElementById('phraseList');
+  el.innerHTML = PHRASES.map(cat => `
+    <div class="card">
+      <div class="phrase-cat">${cat.cat}</div>
+      ${cat.items.map(p => `
+        <div class="phrase-item" onclick="this.querySelector('.phrase-tip').style.display = this.querySelector('.phrase-tip').style.display === 'block' ? 'none' : 'block'">
+          <div class="phrase-no">${p.no}</div>
+          <div class="phrase-en">${p.en}</div>
+          <div class="phrase-tip" style="display:none">💡 ${p.tip}</div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════
+
+function startQuiz() {
+  quizShuffled = [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 10);
+  quizIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+  document.getElementById('quizScoreBanner').style.display = 'none';
+  document.getElementById('quizMain').style.display = '';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizShuffled[quizIndex];
+  document.getElementById('quizProgress').textContent = `Spørsmål ${quizIndex + 1} av ${quizShuffled.length}`;
+  document.getElementById('quizScoreDisplay').textContent = `${quizScore} / ${quizIndex}`;
+  document.getElementById('quizProgressBar').style.width = ((quizIndex + 1) / quizShuffled.length * 100) + '%';
+  document.getElementById('quizQuestion').textContent = q.q;
+  document.getElementById('quizContext').textContent = q.ctx || '';
+  document.getElementById('quizFeedback').classList.remove('visible');
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNextBtn').style.display = 'none';
+  quizAnswered = false;
+
+  const opts = document.getElementById('quizOptions');
+  opts.innerHTML = q.opts.map((o, i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`
+  ).join('');
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizShuffled[quizIndex];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+  if (idx !== q.ans) btns[idx].classList.add('wrong');
+  else quizScore++;
+
+  const fb = document.getElementById('quizFeedback');
+  fb.innerHTML = (idx === q.ans ? '✓ Riktig! ' : '✗ Feil. ') + q.exp;
+  fb.classList.add('visible');
+  fb.style.borderLeftColor = idx === q.ans ? 'var(--success)' : 'var(--danger)';
+
+  document.getElementById('quizNextBtn').style.display = '';
+  document.getElementById('quizScoreDisplay').textContent = `${quizScore} / ${quizIndex + 1}`;
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= quizShuffled.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  const pct = Math.round(quizScore / quizShuffled.length * 100);
+  state.quizRounds++;
+  state.quizTotal += pct;
+  state.quizAvg = Math.round(state.quizTotal / state.quizRounds);
+  updateStats();
+
+  document.getElementById('quizMain').style.display = 'none';
+  document.getElementById('quizScoreBanner').style.display = '';
+  document.getElementById('quizFinalScore').textContent = pct + '%';
+  const msgs = [
+    [90, "Utmerket! Du behersker norsk lederskap-vokabular på høyt nivå."],
+    [70, "Bra jobbet! Noen begreper fortjener ekstra oppmerksomhet."],
+    [50, "Godt forsøk. Gjennomgå flashkortene og prøv igjen."],
+    [0,  "Fortsett å øve — konsistens er nøkkelen til mestring."]
+  ];
+  document.getElementById('quizFinalMsg').textContent = msgs.find(([t]) => pct >= t)[1];
+}
+
+// ══════════════════════════════════════════
+//  GRAMMAR
+// ══════════════════════════════════════════
+
+function buildGrammar() {
+  const el = document.getElementById('grammarList');
+  el.innerHTML = GRAMMAR.map(g => `
+    <div class="grammar-rule">
+      <div class="grammar-title">${g.title}</div>
+      <div class="grammar-desc">${g.desc}</div>
+      ${g.examples.map(e => `
+        <div class="grammar-example">${e.no}</div>
+        <div class="grammar-tr">${e.en}</div>
+      `).join('')}
+      <div style="margin-top:10px; font-size:13px; color:var(--accent2);">📌 ${g.note}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  READING
+// ══════════════════════════════════════════
+
+function buildReading() {
+  const el = document.getElementById('readingList');
+  el.innerHTML = ARTICLES.map(a => `
+    <div class="reading-article">
+      <div class="reading-title">${a.title}</div>
+      <div class="reading-meta">${a.meta}</div>
+      <div class="reading-body">${a.body.replace(/\n\n/g, '<br><br>')}</div>
+      <div class="reading-qs">
+        <div style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:12px;">Forståelsesspørsmål</div>
+        ${a.questions.map((q, i) => `
+          <div style="margin-bottom:12px;">
+            <div style="font-size:14px; font-weight:600; margin-bottom:6px;">${i+1}. ${q.q}</div>
+            <div class="grammar-example" style="cursor:pointer; font-style:normal;" onclick="this.style.color = this.style.color ? '' : 'var(--success)'; this.textContent = this.textContent.includes('Vis') ? '${q.a.replace(/'/g,"\\'")}' : '▶ Vis svar'">▶ Vis svar</div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  STATS & STREAK
+// ══════════════════════════════════════════
+
+function updateStats() {
+  document.getElementById('stat-cards').textContent = state.cardsLearned;
+  document.getElementById('stat-quiz').textContent = state.quizAvg + '%';
+  document.getElementById('stat-streak').textContent = state.streak;
+  document.getElementById('streakDisplay').textContent = '🔥 ' + state.streak;
+}
+
+function initStreak() {
+  const today = new Date().toDateString();
+  const last = localStorage.getItem('norsk_last');
+  let streak = parseInt(localStorage.getItem('norsk_streak') || '0');
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (last === today) {
+    // same day — keep streak
+  } else if (last === yesterday) {
+    streak++;
+    localStorage.setItem('norsk_streak', streak);
+    localStorage.setItem('norsk_last', today);
+  } else if (!last) {
+    streak = 1;
+    localStorage.setItem('norsk_streak', streak);
+    localStorage.setItem('norsk_last', today);
+  } else {
+    streak = 1;
+    localStorage.setItem('norsk_streak', streak);
+    localStorage.setItem('norsk_last', today);
+  }
+  state.streak = streak;
+  updateStats();
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+
+renderCard();
+buildVocabList();
+buildPhrases();
+buildGrammar();
+buildReading();
+initStreak();
+</script>
+</body>
+</html>
